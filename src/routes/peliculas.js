@@ -1,4 +1,7 @@
-const { Router } = require('express')
+const { Router } = require("express");
+const router = Router();
+const verificarToken = require("../middleware/verificarToken");
+const verificarRol = require("../middleware/verificarRol");
 const {
   listarPeliculas,
   obtenerPelicula,
@@ -6,20 +9,20 @@ const {
   actualizarPelicula,
   eliminarPelicula,
   listarResenas,
-  crearResena
-} = require('../controllers/peliculasController')
+  crearResena,
+} = require("../controllers/peliculasController");
 
-const router = Router()
+// Rutas públicas
+router.get("/", listarPeliculas);
+router.get("/:id", obtenerPelicula);
+router.get("/:id/resenas", listarResenas);
 
-// Rutas de películas
-router.get('/', listarPeliculas)
-router.get('/:id', obtenerPelicula)
-router.post('/', crearPelicula)
-router.put('/:id', actualizarPelicula)
-router.delete('/:id', eliminarPelicula)
+// Rutas protegidas: cualquier usuario autenticado
+router.post("/", verificarToken, crearPelicula);
+router.post("/:id/resenas", verificarToken, crearResena);
 
-// Rutas anidadas: reseñas de una película
-router.get('/:id/resenas', listarResenas)
-router.post('/:id/resenas', crearResena)
+// Rutas protegidas: solo admin
+router.put("/:id", verificarToken, verificarRol("admin"), actualizarPelicula);
+router.delete("/:id", verificarToken, verificarRol("admin"), eliminarPelicula);
 
-module.exports = router
+module.exports = router;
